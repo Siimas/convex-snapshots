@@ -4,9 +4,9 @@ import { snapshotsSchema } from "./schema";
 
 export default mutation({
   args: snapshotsSchema.omit("hash"),
-  returns: v.null(),
+  returns: v.id("snapshots"),
   handler: async (ctx, args) => {
     const hash = "calculate hash of the data"
-    await ctx.db.insert("snapshots", {...args, hash})
+    return await ctx.db.insert("snapshots", {...args, hash})
   }
 })

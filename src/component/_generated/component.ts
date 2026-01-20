@@ -23,12 +23,48 @@ import type { FunctionReference } from "convex/server";
  */
 export type ComponentApi<Name extends string | undefined = string | undefined> =
   {
+    deleteForDocument: {
+      default: FunctionReference<
+        "mutation",
+        "internal",
+        { documentId: string },
+        null,
+        Name
+      >;
+    };
+    getLatestSnapshot: {
+      default: FunctionReference<
+        "query",
+        "internal",
+        { documentId: string },
+        any,
+        Name
+      >;
+    };
+    getSnapshotHistory: {
+      default: FunctionReference<
+        "query",
+        "internal",
+        { documentId: string },
+        Array<{
+          actor?: { system?: boolean; userId?: string };
+          data: any;
+          documentId: string;
+          hash: string;
+        }>,
+        Name
+      >;
+    };
     record: {
       default: FunctionReference<
         "mutation",
         "internal",
-        { data: any; documentId: string; table: string },
-        null,
+        {
+          actor?: { system?: boolean; userId?: string };
+          data: any;
+          documentId: string;
+        },
+        string,
         Name
       >;
     };
