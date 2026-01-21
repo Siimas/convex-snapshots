@@ -1,10 +1,13 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
+import { getViteConfig } from "convex/server";
 
-export default defineConfig({
-  test: {
-    environment: "edge-runtime",
-    typecheck: {
-      tsconfig: "./tsconfig.test.json",
+export default defineConfig(
+  getViteConfig({
+    test: {
+      environment: "edge-runtime",
+      typecheck: {
+        tsconfig: "./tsconfig.test.json",
+      },
     },
-  },
-});
+  }),
+);

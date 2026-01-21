@@ -8,10 +8,11 @@ export default query({
   },
   handler: async (ctx, {documentId, timestamp}) => {
     return await ctx.db.query("snapshots")
-    .withIndex("by_documentId_and_creationTime", (q) => q
-      .eq("documentId", documentId)
-      .eq("_creationTime", timestamp)
-    )
-    .first()
+      .withIndex("by_documentId", (q) => q
+        .eq("documentId", documentId)
+        .lte("_creationTime", timestamp)
+      )
+      .order("desc")
+      .first();
   }
 })

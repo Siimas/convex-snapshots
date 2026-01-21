@@ -41,17 +41,40 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         Name
       >;
     };
+    getSnapshotAtTime: {
+      default: FunctionReference<
+        "query",
+        "internal",
+        { documentId: string; timestamp: number },
+        any,
+        Name
+      >;
+    };
     getSnapshotHistory: {
       default: FunctionReference<
         "query",
         "internal",
-        { documentId: string },
-        Array<{
-          actor?: { system?: boolean; userId?: string };
-          data: any;
+        {
           documentId: string;
-          hash: string;
-        }>,
+          paginationOpts: {
+            cursor: string | null;
+            endCursor?: string | null;
+            id?: number;
+            maximumBytesRead?: number;
+            maximumRowsRead?: number;
+            numItems: number;
+          };
+        },
+        {
+          continueCursor: string;
+          isDone: boolean;
+          page: Array<{
+            actor?: { system?: boolean; userId?: string };
+            data: any;
+            documentId: string;
+            hash: string;
+          }>;
+        },
         Name
       >;
     };

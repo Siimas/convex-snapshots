@@ -13,6 +13,5 @@ export const snapshotsSchema = v.object({
 
 export default defineSchema({
   snapshots: defineTable(snapshotsSchema)
-  .index("by_documentId", ["documentId"])
-  .index("by_documentId_and_creationTime", ["documentId", "_creationTime"]),
+  .index("by_documentId", ["documentId"]),
 });

@@ -7,8 +7,10 @@ export default mutation({
   },
   returns: v.null(),
   handler: async (ctx, {documentId}) => {
-    // TODO: collect() should not be used here
-    const snapshots = await ctx.db.query("snapshots").withIndex("by_documentId", (q) => q.eq("documentId", documentId)).collect()
-    await Promise.all(snapshots.map(snapshot => ctx.db.delete(snapshot._id)))
+    const snapshots = ctx.db.query("snapshots")
+      .withIndex("by_documentId", (q) => q.eq("documentId", documentId));
+    for await (const snapshot of snapshots) {
+      await ctx.db.delete(snapshot._id);
+    }
   }
 })

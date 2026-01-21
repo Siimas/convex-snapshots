@@ -10,6 +10,7 @@
 
 import type * as deleteForDocument from "../deleteForDocument.js";
 import type * as getLatestSnapshot from "../getLatestSnapshot.js";
+import type * as getSnapshotAtTime from "../getSnapshotAtTime.js";
 import type * as getSnapshotHistory from "../getSnapshotHistory.js";
 import type * as record from "../record.js";
 
@@ -23,6 +24,7 @@ import { anyApi, componentsGeneric } from "convex/server";
 const fullApi: ApiFromModules<{
   deleteForDocument: typeof deleteForDocument;
   getLatestSnapshot: typeof getLatestSnapshot;
+  getSnapshotAtTime: typeof getSnapshotAtTime;
   getSnapshotHistory: typeof getSnapshotHistory;
   record: typeof record;
 }> = anyApi as any;

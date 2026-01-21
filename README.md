@@ -72,17 +72,23 @@ package.json.
 
 <!-- START: Include on https://convex.dev/components -->
 
-- [ ] What is some compelling syntax as a hook?
-- [ ] Why should you use this component?
-- [ ] Links to docs / other resources?
+Snapshot management for Convex documents. Record versioned snapshots with content hashing, retrieve history with pagination, and query snapshots at specific points in time.
 
 Found a bug? Feature request?
 [File it here](https://github.com/siimas/convex-snapshots/issues).
 
+## Features
+
+- **Content hashing**: Automatic SHA-256 hashing of snapshot data for integrity verification
+- **Efficient deletion**: Async iteration-based deletion avoids memory overhead
+- **Pagination support**: Built-in pagination for snapshot history queries
+- **Time-travel queries**: Retrieve snapshots at or before specific timestamps
+- **Actor tracking**: Optional tracking of who/what created each snapshot
+- **Type-safe**: Full TypeScript support with generated types
+
 ## Installation
 
-Create a `convex.config.ts` file in your app's `convex/` folder and install the
-component by calling `use`:
+Create a `convex.config.ts` file in your app's `convex/` folder and install the component:
 
 ```ts
 // convex/convex.config.ts
@@ -97,44 +103,111 @@ export default app;
 
 ## Usage
 
+### Recommended: Using `exposeApi`
+
+The `exposeApi` function provides authenticated access to snapshot functions:
+
 ```ts
+import { mutation, query } from "./_generated/server";
+import { components } from "./_generated/api";
+import { exposeApi } from "@siimas/convex-snapshots";
+import { v } from "convex/values";
+import { Auth } from "convex/server";
+
+export const { getHistory, getLatest, getAtTime, record, deleteForDocument } =
+  exposeApi(components.snapshots, {
+    auth: async (ctx, operation) => {
+      const userId = (await ctx.auth.getUserIdentity())?.subject ?? "anonymous";
+      if (userId === "anonymous" && operation.type !== "read") {
+        throw new Error("Unauthorized");
+      }
+      return userId;
+    },
+  });
+```
+
+### Direct Component Usage
+
+Use component functions directly via `ctx.runQuery` and `ctx.runMutation`:
+
+```ts
+import { mutation } from "./_generated/server";
 import { components } from "./_generated/api";
 
-export const addComment = mutation({
-  args: { text: v.string(), targetId: v.string() },
+export const saveVersion = mutation({
+  args: { documentId: v.string(), data: v.object({ content: v.string() }) },
   handler: async (ctx, args) => {
-    return await ctx.runMutation(components.snapshots.lib.add, {
-      text: args.text,
-      targetId: args.targetId,
-      userId: await getAuthUserId(ctx),
+    return await ctx.runMutation(components.snapshots.record.default, {
+      documentId: args.documentId,
+      data: args.data,
+      actor: { userId: "user-123" },
     });
   },
 });
 ```
 
-See more example usage in [example.ts](./example/convex/example.ts).
+## API Reference
 
-### HTTP Routes
+### Mutations
 
-You can register HTTP routes for the component to expose HTTP endpoints:
+#### `record(args)`
+Record a snapshot for a document.
 
-```ts
-import { httpRouter } from "convex/server";
-import { registerRoutes } from "@siimas/convex-snapshots";
-import { components } from "./_generated/api";
+**Args:**
+- `documentId` (string): Document identifier
+- `data` (any): Snapshot content (any JSON-serializable value)
+- `actor` (optional): Object with optional `userId` (string) and `system` (boolean) fields
 
-const http = httpRouter();
+**Returns:** Snapshot ID (string)
 
-registerRoutes(http, components.snapshots, {
-  pathPrefix: "/comments",
-});
+#### `deleteForDocument(args)`
+Delete all snapshots for a document.
 
-export default http;
-```
+**Args:**
+- `documentId` (string): Document identifier
 
-This will expose a GET endpoint that returns the most recent comment as JSON.
-The endpoint requires a `targetId` query parameter. See
-[http.ts](./example/convex/http.ts) for a complete example.
+**Returns:** null
+
+### Queries
+
+#### `getHistory(args)`
+Get paginated snapshot history for a document.
+
+**Args:**
+- `documentId` (string): Document identifier
+- `paginationOpts` (object): Pagination options with `numItems` and optional `cursor`
+
+**Returns:** Object with:
+- `page` (array): Array of snapshots
+- `continueCursor` (string): Cursor for next page
+- `isDone` (boolean): Whether this is the final page
+
+#### `getLatest(args)`
+Get the most recent snapshot for a document.
+
+**Args:**
+- `documentId` (string): Document identifier
+
+**Returns:** Latest snapshot or null
+
+#### `getAtTime(args)`
+Get the most recent snapshot at or before a timestamp.
+
+**Args:**
+- `documentId` (string): Document identifier
+- `timestamp` (number): Timestamp in milliseconds
+
+**Returns:** Snapshot at or before timestamp, or null if none exist
+
+### Snapshot Schema
+
+Each snapshot object contains:
+- `documentId` (string): Document identifier
+- `data` (any): Snapshot content
+- `hash` (string): SHA-256 hash of data (64 hex characters)
+- `actor` (optional): Object with optional `userId` and `system` fields
+- `_creationTime` (number): Timestamp when snapshot was created (auto-generated)
+- `_id` (string): Unique snapshot ID (auto-generated)
 
 <!-- END: Include on https://convex.dev/components -->
 
